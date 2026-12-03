@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Управленческая аналитика — FitStudio{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <h1 class="h3 mb-0">Управленческая аналитика</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'analytics:export' %}?from={{ date_from|date:'Y-m-d' }}&to={{ date_to|date:'Y-m-d' }}&format=xlsx"
+       class="btn btn-success btn-sm">Экспорт в Excel (XLSX)</a>
+    <a href="{% url 'analytics:export' %}?from={{ date_from|date:'Y-m-d' }}&to={{ date_to|date:'Y-m-d' }}&format=csv"
+       class="btn btn-outline-secondary btn-sm">Экспорт в CSV</a>
+  </div>
+</div>
+
+<form method="get" class="card card-body shadow-sm mb-4">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small">Дата начала периода</label>
+      <input type="date" name="from" value="{{ date_from|date:'Y-m-d' }}" class="form-control">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small">Дата окончания периода</label>
+      <input type="date" name="to" value="{{ date_to|date:'Y-m-d' }}" class="form-control">
+    </div>
+    <div class="col-md-4">
+      <button type="submit" class="btn btn-primary w-100">Сформировать отчёт</button>
+    </div>
+  </div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card kpi-card p-3">
+      <div class="text-muted small">Общая выручка за период</div>
+      <div class="display-6 fw-bold text-success">{{ revenue.total_revenue }} ₽</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card kpi-card p-3">
+      <div class="text-muted small">Проведено занятий</div>
+      <div class="display-6 fw-bold text-primary">{{ occupancy.completed_sessions }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card kpi-card p-3">
+      <div class="text-muted small">Заполняемость залов (K_load)</div>
+      <div class="display-6 fw-bold">{{ occupancy.overall_load_pct }}%</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-semibold">Выручка по тарифам</div>
+      <table class="table table-sm mb-0">
+        <thead class="table-light">
+          <tr><th>Тариф</th><th>Продаж</th><th>Сумма</th></tr>
+        </thead>
+        <tbody>
+          {% for row in revenue.by_plan %}
+            <tr>
+              <td>{{ row.subscription__plan__name }}</td>
+              <td>{{ row.sales_count }}</td>
+              <td><strong>{{ row.total_amount }} ₽</strong></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="text-center text-muted py-3">Нет продаж за период.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-semibold">Ведомость оплаты тренеров</div>
+      <table class="table table-sm mb-0">
+        <thead class="table-light">
+          <tr><th>Тренер</th><th>Занятий</th><th>Ставка</th><th>К начислению</th></tr>
+        </thead>
+        <tbody>
+          {% for row in payroll %}
+            <tr>
+              <td>{{ row.trainer_name }}</td>
+              <td>{{ row.sessions_count }}</td>
+              <td>{{ row.rate }} ₽</td>
+              <td><strong>{{ row.total_pay }} ₽</strong></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-3">Нет проведённых занятий за период.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header fw-semibold">Клиенты в зоне риска оттока (без визитов более 14 дней)</div>
+  <table class="table table-sm mb-0">
+    <thead class="table-light">
+      <tr><th>ФИО</th><th>Телефон</th><th>E-mail</th><th>Последний визит</th></tr>
+    </thead>
+    <tbody>
+      {% for c in churn_clients %}
+        <tr>
+          <td>{{ c.full_name }}</td>
+          <td>{{ c.phone }}</td>
+          <td>{{ c.email }}</td>
+          <td>{% if c.last_visit %}{{ c.last_visit|date:"d.m.Y H:i" }}{% else %}Ещё не посещал{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-3">Клиентов в зоне риска не выявлено.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}FitStudio — Фитнес-студия{% endblock %}
+
+{% block content %}
+<div class="hero-banner p-4 p-md-5 mb-4">
+  <div class="row align-items-center">
+    <div class="col-lg-7">
+      <h1 class="display-6 fw-bold mb-3">Фитнес-студия малых групп FitStudio</h1>
+      <p class="lead mb-4">
+        Онлайн-запись 24/7, автоматический лист ожидания, гибкие абонементы и персональное внимание тренера на каждом занятии.
+      </p>
+      <a href="{% url 'schedule:list' %}" class="btn btn-light btn-lg me-2">Открыть расписание</a>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'users:register' %}" class="btn btn-outline-light btn-lg">Стать клиентом</a>
+      {% endif %}
+    </div>
+    <div class="col-lg-5 mt-4 mt-lg-0">
+      <div class="card text-dark shadow">
+        <div class="card-body">
+          <h5 class="card-title mb-3">Заявка на пробное занятие</h5>
+          <form method="post" action="{% url 'studio:trial_request' %}" class="needs-validation" novalidate>
+            {% csrf_token %}
+            <div class="mb-2">
+              <label class="form-label small">Имя</label>
+              {{ trial_form.client_name }}
+            </div>
+            <div class="mb-2">
+              <label class="form-label small">Телефон</label>
+              {{ trial_form.phone }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Направление</label>
+              {{ trial_form.direction }}
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Отправить заявку</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h4 mb-3">Направления тренировок</h2>
+<div class="row g-3 mb-4">
+  {% for direction in directions %}
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h5 class="card-title mb-0">{{ direction.title }}</h5>
+            <span class="badge bg-primary-subtle text-primary">{{ direction.level }}</span>
+          </div>
+          <p class="text-muted small mb-2">Длительность: {{ direction.duration_minutes }} мин.</p>
+          <p class="card-text small">{{ direction.description|default:"Групповые занятия в комфортных мини-группах." }}</p>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">Направления пока не добавлены.</p>
+  {% endfor %}
+</div>
+
+<h2 class="h4 mb-3">Наши тренеры</h2>
+<div class="row g-3 mb-4">
+  {% for tr in trainers %}
+    <div class="col-md-6">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">{{ tr.full_name }}</h5>
+          <p class="text-primary small mb-2">{{ tr.trainer_profile.specialization }}</p>
+          <p class="card-text small text-muted">{{ tr.trainer_profile.bio }}</p>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">Информация о тренерах появится скоро.</p>
+  {% endfor %}
+</div>
+
+<h2 class="h4 mb-3">Тарифы и абонементы</h2>
+<div class="row g-3">
+  {% for plan in plans %}
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">{{ plan.name }}</h5>
+          <p class="display-6 fw-bold text-primary my-2">{{ plan.price }} ₽</p>
+          <ul class="list-unstyled small text-muted mb-3">
+            <li>Тип: {{ plan.get_plan_type_display }}</li>
+            <li>Занятий: {% if plan.visits_count %}{{ plan.visits_count }}{% else %}Безлимит{% endif %}</li>
+            <li>Срок действия: {{ plan.duration_days }} дн.</li>
+            <li>Заморозка: до {{ plan.max_freeze_days }} дн.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

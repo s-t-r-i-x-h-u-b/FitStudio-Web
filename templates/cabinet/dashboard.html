@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет — FitStudio{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Личный кабинет клиента</h1>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-semibold">Мои активные абонементы</div>
+      <div class="card-body">
+        {% for sub in active_subscriptions %}
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between">
+              <strong>{{ sub.plan.name }}</strong>
+              <span class="badge {% if sub.status == 'active' %}bg-success{% else %}bg-info{% endif %}">
+                {{ sub.get_status_display }}
+              </span>
+            </div>
+            <p class="small text-muted mb-1">Действует: {{ sub.start_date|date:"d.m.Y" }} – {{ sub.end_date|date:"d.m.Y" }}</p>
+            <p class="mb-0">
+              Остаток занятий:
+              <strong>{% if sub.remaining_visits is None %}Безлимит{% else %}{{ sub.remaining_visits }} из {{ sub.plan.visits_count }}{% endif %}</strong>
+            </p>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">У вас нет активного абонемента. Обратитесь к администратору студии.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Предстоящие записи</span>
+        <a href="{% url 'schedule:list' %}" class="btn btn-sm btn-primary">Записаться ещё</a>
+      </div>
+      <div class="card-body">
+        {% for b in upcoming_bookings %}
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+            <div>
+              <strong>{{ b.session.direction.title }}</strong>
+              <div class="small text-muted">
+                {{ b.session.start_time|date:"d.m.Y H:i" }} · {{ b.session.hall.name }} · {{ b.session.trainer.full_name }}
+              </div>
+            </div>
+            <form method="post" action="{% url 'schedule:cancel' b.pk %}"
+                  class="js-cancel-booking-form m-0"
+                  data-deadline-hours="{{ b.session.cancel_deadline_hours }}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm">Отменить</button>
+            </form>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">Активных записей пока нет.</p>
+        {% endfor %}
+
+        {% if waitlist_entries %}
+          <h6 class="mt-4 text-secondary">Лист ожидания</h6>
+          {% for wl in waitlist_entries %}
+            <div class="small border-bottom py-1">
+              {{ wl.session.direction.title }} — {{ wl.session.start_time|date:"d.m.Y H:i" }} ({{ wl.session.hall.name }})
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header fw-semibold">История посещений и отмен</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Дата и время</th>
+          <th>Направление</th>
+          <th>Тренер</th>
+          <th>Статус</th>
+          <th>Списание</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in history_bookings %}
+          <tr>
+            <td>{{ item.session.start_time|date:"d.m.Y H:i" }}</td>
+            <td>{{ item.session.direction.title }}</td>
+            <td>{{ item.session.trainer.full_name }}</td>
+            <td>{{ item.get_status_display }}</td>
+            <td>{% if item.is_deducted %}Да{% else %}Нет{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-3">История пока пуста.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

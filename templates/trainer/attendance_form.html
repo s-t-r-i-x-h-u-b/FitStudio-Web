@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Журнал посещаемости — FitStudio{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'schedule:trainer_sessions' %}" class="btn btn-sm btn-outline-secondary">&larr; Назад к занятиям</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header">
+    <h1 class="h5 mb-0">{{ session.direction.title }} — {{ session.start_time|date:"d.m.Y H:i" }} ({{ session.hall.name }})</h1>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Клиент</th>
+              <th>Телефон</th>
+              <th>Ограничения по здоровью</th>
+              <th>Статус явки</th>
+              <th>Списано</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+              <tr>
+                <td><strong>{{ b.client.full_name }}</strong></td>
+                <td>{{ b.client.phone }}</td>
+                <td class="text-danger small">{{ b.client.client_profile.health_notes|default:"—" }}</td>
+                <td>
+                  <select name="status_{{ b.pk }}" class="form-select form-select-sm" style="width:auto;">
+                    <option value="booked" {% if b.status == 'booked' %}selected{% endif %}>Записан</option>
+                    <option value="attended" {% if b.status == 'attended' %}selected{% endif %}>Присутствовал</option>
+                    <option value="no_show" {% if b.status == 'no_show' %}selected{% endif %}>Не явился</option>
+                  </select>
+                </td>
+                <td>{% if b.is_deducted %}<span class="badge bg-success">Да</span>{% else %}<span class="badge bg-light text-dark">Нет</span>{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-3">На данное занятие никто не записан.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-3">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="complete_session" value="1" id="completeCheck"
+                 {% if session.status == 'completed' %}checked{% endif %}>
+          <label class="form-check-label" for="completeCheck">
+            Отметить занятие как «Проведено»
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Сохранить ведомость</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

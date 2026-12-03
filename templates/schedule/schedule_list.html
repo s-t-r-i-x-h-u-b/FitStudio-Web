@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Расписание занятий — FitStudio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Расписание тренировок</h1>
+  {% if user.is_authenticated and user.is_studio_admin %}
+    <a href="{% url 'schedule:create' %}" class="btn btn-primary">+ Создать занятие</a>
+  {% endif %}
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form id="schedule-filter-form" method="get" action="{% url 'schedule:list' %}" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small">Дата</label>
+        {{ filter.form.date }}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Направление</label>
+        {{ filter.form.direction }}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Тренер</label>
+        {{ filter.form.trainer }}
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Найти</button>
+        <a href="{% url 'schedule:list' %}" class="btn btn-outline-secondary">Сброс</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="session-grid">
+  {% include "schedule/_session_grid.html" %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/schedule_filter.js' %}"></script>
+{% endblock %}

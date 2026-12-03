@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}404 — Страница не найдена{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-4 text-secondary">404</h1>
+  <p class="lead">Запрашиваемая страница или объект не найдены.</p>
+  <a href="{% url 'studio:home' %}" class="btn btn-primary">На главную</a>
+</div>
+{% endblock %}
