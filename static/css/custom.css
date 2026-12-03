@@ -1,0 +1,51 @@
+:root {
+  --fs-primary: #1f4e78;
+  --fs-accent: #2e8b57;
+  --fs-bg: #f6f8fb;
+}
+
+body {
+  background-color: var(--fs-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.hero-banner {
+  background: linear-gradient(135deg, #1f4e78 0%, #2c6e91 100%);
+  color: #ffffff;
+  border-radius: 1rem;
+}
+
+.session-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border-left: 4px solid #198754;
+}
+
+.session-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+}
+
+.session-card.slots-low {
+  border-left-color: #ffc107;
+}
+
+.session-card.slots-full {
+  border-left-color: #6c757d;
+}
+
+.kpi-card {
+  border: none;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.2rem 0.6rem rgba(18, 38, 63, 0.06);
+}
